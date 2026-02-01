@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Nisha 💖</title>
+
+<style>
+body {
+  height: 100vh;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+  overflow: hidden;
+  padding: 20px;
+}
+
+h1 {
+  color: white;
+  text-align: center;
+  font-size: clamp(26px, 5vw, 40px);
+  margin-bottom: 12px;
+}
+
+.subtext {
+  color: white;
+  font-size: 16px;
+  margin-bottom: 18px;
+  min-height: 22px;
+  text-align: center;
+}
+
+.buttons {
+  position: relative;
+  width: min(360px, 90vw);
+  height: 300px; /* MORE SPACE */
+}
+
+button {
+  padding: 16px 26px; /* BIGGER TAP TARGET */
+  font-size: 18px;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  position: absolute;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#yesBtn {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 20px;
+  background-color: #4CAF50;
+  color: white;
+  z-index: 2;
+}
+
+#noBtn {
+  background-color: #f44336;
+  color: white;
+  top: 20px;
+  left: 20px;
+  transition: all 140ms ease;
+}
+
+.panic {
+  animation: wiggle 180ms ease-in-out 0s 2;
+}
+
+@keyframes wiggle {
+  0% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(6deg) scale(0.9); }
+  50% { transform: rotate(-6deg) scale(0.85); }
+  75% { transform: rotate(5deg) scale(0.9); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+#result {
+  display: none;
+  text-align: center;
+}
+
+#result h2 {
+  color: white;
+  font-size: clamp(28px, 5vw, 46px);
+}
+</style>
+</head>
+
+<body>
+
+<h1>Nisha, will you be my Valentine? 💖</h1>
+<div class="subtext" id="subtext"></div>
+
+<div class="buttons" id="arena">
+  <button id="yesBtn">Yes 💕</button>
+  <button id="noBtn">No 💔</button>
+</div>
+
+<div id="result">
+  <h2>YAY. I LOVE YOU 💖<br>YOU’RE THE BEST 🥰</h2>
+  <img src="https://media.giphy.com/media/3oriO0OEd9QIDdllqo/giphy.gif" width="260">
+</div>
+
+<script>
+const noBtn = document.getElementById("noBtn");
+const yesBtn = document.getElementById("yesBtn");
+const arena = document.getElementById("arena");
+const result = document.getElementById("result");
+const subtext = document.getElementById("subtext");
+
+let lastNoMove = 0;
+
+/* Messages */
+const messages = [
+  "the no button is being weird like me, sowieeee 🥺",
+  "stop trying 😭",
+  "nope nope nope",
+  "pls click yes 🥺",
+  "this is not working is it 💀",
+  "sowieeee 😭💖"
+];
+
+/* SAFE ZONE AROUND YES */
+function isTooCloseToYes(x, y) {
+  const yesRect = yesBtn.getBoundingClientRect();
+  const arenaRect = arena.getBoundingClientRect();
+
+  const buffer = 80; // safety distance
+
+  const noLeft = arenaRect.left + x;
+  const noTop = arenaRect.top + y;
+
+  return (
+    noLeft + noBtn.offsetWidth > yesRect.left - buffer &&
+    noLeft < yesRect.right + buffer &&
+    noTop + noBtn.offsetHeight > yesRect.top - buffer &&
+    noTop < yesRect.bottom + buffer
+  );
+}
+
+function chaosMove() {
+  const maxX = arena.clientWidth - noBtn.offsetWidth;
+  const maxY = arena.clientHeight - noBtn.offsetHeight;
+
+  let x, y, attempts = 0;
+
+  do {
+    x = Math.random() * maxX;
+    y = Math.random() * maxY;
+    attempts++;
+  } while (isTooCloseToYes(x, y) && attempts < 20);
+
+  noBtn.style.left = x + "px";
+  noBtn.style.top = y + "px";
+
+  subtext.textContent = messages[Math.floor(Math.random() * messages.length)];
+
+  noBtn.classList.remove("panic");
+  void noBtn.offsetWidth;
+  noBtn.classList.add("panic");
+
+  lastNoMove = Date.now();
+}
+
+/* Trigger chaos */
+["mouseover","touchstart","mousedown","click"].forEach(evt => {
+  noBtn.addEventListener(evt, chaosMove);
+});
+
+/* PROTECT YES FROM MIS-TAPS */
+yesBtn.addEventListener("click", (e) => {
+  if (Date.now() - lastNoMove < 300) {
+    e.stopPropagation();
+    return;
+  }
+
+  arena.style.display = "none";
+  document.querySelector("h1").style.display = "none";
+  subtext.style.display = "none";
+  result.style.display = "block";
+});
+</script>
+
+</body>
+</html>
+
